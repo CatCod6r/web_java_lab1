@@ -1,5 +1,6 @@
 package com.example.lab1.mapper;
 
+import com.example.lab1.domain.Category;
 import com.example.lab1.domain.Product;
 import com.example.lab1.dto.CreateProductRequest;
 import com.example.lab1.dto.ProductResponseDto;
@@ -18,7 +19,7 @@ class ProductMapperTest {
     private final ProductMapper mapper = new ProductMapper();
 
     @Test
-    @DisplayName("toDomain maps CreateProductRequest correctly")
+    @DisplayName("toDomain maps CreateProductRequest with Category correctly")
     void toDomain_mapsRequestSuccessfully() {
         CreateProductRequest request = new CreateProductRequest();
         request.setName("Nebula Ball");
@@ -26,31 +27,48 @@ class ProductMapperTest {
         request.setPrice(new BigDecimal("9.99"));
         request.setCategory("Toys");
 
-        Product product = mapper.toDomain(request);
+        Category category = new Category(1L, "Toys", "Cat toys");
+        Product product = mapper.toDomain(request, category);
 
         assertNotNull(product);
-        assertNotNull(product.getId());
         assertEquals("Nebula Ball", product.getName());
         assertEquals("Purple bouncy ball", product.getDescription());
         assertEquals(new BigDecimal("9.99"), product.getPrice());
-        assertEquals("Toys", product.getCategory());
+        assertEquals(category, product.getCategory());
+    }
+
+    @Test
+    @DisplayName("toDomain maps CreateProductRequest alone correctly")
+    void toDomain_mapsRequestAlone() {
+        CreateProductRequest request = new CreateProductRequest();
+        request.setName("Nebula Ball");
+        request.setPrice(new BigDecimal("9.99"));
+        request.setCategory("Toys");
+
+        Product product = mapper.toDomain(request);
+
+        assertNotNull(product);
+        assertEquals("Nebula Ball", product.getName());
+        assertEquals("Toys", product.getCategory().getName());
     }
 
     @Test
     @DisplayName("toDomain returns null when request is null")
     void toDomain_returnsNull_whenNullInput() {
         assertNull(mapper.toDomain(null));
+        assertNull(mapper.toDomain(null, null));
     }
 
     @Test
     @DisplayName("toDto maps Product to ProductResponseDto correctly")
     void toDto_mapsProductSuccessfully() {
-        Product product = new Product("prod-1", "Solar Scratch Post", "Tall scratcher", new BigDecimal("49.99"), "Furniture");
+        Category furniture = new Category(2L, "Furniture", "Scratch posts and towers");
+        Product product = new Product(1L, "Solar Scratch Post", "Tall scratcher", new BigDecimal("49.99"), furniture);
 
         ProductResponseDto dto = mapper.toDto(product);
 
         assertNotNull(dto);
-        assertEquals("prod-1", dto.getId());
+        assertEquals("1", dto.getId());
         assertEquals("Solar Scratch Post", dto.getName());
         assertEquals("Tall scratcher", dto.getDescription());
         assertEquals(new BigDecimal("49.99"), dto.getPrice());
