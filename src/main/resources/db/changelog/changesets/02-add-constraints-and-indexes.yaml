@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: 02-add-product-category-unique-constraint
+      author: archbtw
+      changes:
+        - addUniqueConstraint:
+            tableName: products
+            columnNames: category_id, name
+            constraintName: uk_products_category_name
+
+  - changeSet:
+      id: 02-add-product-name-index
+      author: archbtw
+      changes:
+        - createIndex:
+            tableName: products
+            indexName: idx_products_name
+            columns:
+              - column:
+                  name: name
+
+  - changeSet:
+      id: 02-add-order-number-unique-constraint
+      author: archbtw
+      changes:
+        - addUniqueConstraint:
+            tableName: orders
+            columnNames: order_number
+            constraintName: uk_orders_order_number
+
+  - changeSet:
+      id: 02-add-order-customer-email-index
+      author: archbtw
+      changes:
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_customer_email
+            columns:
+              - column:
+                  name: customer_email
+
+  - changeSet:
+      id: 02-add-foreign-key-indexes
+      author: archbtw
+      changes:
+        - createIndex:
+            tableName: products
+            indexName: idx_products_category_id
+            columns:
+              - column:
+                  name: category_id
+        - createIndex:
+            tableName: order_items
+            indexName: idx_order_items_order_id
+            columns:
+              - column:
+                  name: order_id
+        - createIndex:
+            tableName: order_items
+            indexName: idx_order_items_product_id
+            columns:
+              - column:
+                  name: product_id

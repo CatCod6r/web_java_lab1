@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changesets/01-create-sequences-and-tables.yaml
+  - include:
+      file: db/changelog/changesets/02-add-constraints-and-indexes.yaml
