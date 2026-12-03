@@ -11,6 +11,7 @@ import com.example.lab1.repository.CategoryRepository;
 import com.example.lab1.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,7 @@ public class ProductService {
         this.mapper = mapper;
     }
 
+    @PreAuthorize("isAuthenticated()")
     @Transactional(readOnly = true)
     public PagedResponse<ProductResponseDto> getPagedProducts(int page, int size) {
         Page<Product> productPage = productRepository.findAll(PageRequest.of(page, size));
@@ -41,6 +43,7 @@ public class ProductService {
         return new PagedResponse<>(content, page, size, productPage.getTotalElements());
     }
 
+    @PreAuthorize("isAuthenticated()")
     @Transactional(readOnly = true)
     public ProductResponseDto getById(String id) {
         Long idLong = parseId(id);
@@ -49,6 +52,7 @@ public class ProductService {
         return mapper.toDto(product);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public ProductResponseDto create(CreateProductRequest request) {
         Category category = categoryRepository.findByName(request.getCategory())
                 .orElseGet(() -> categoryRepository.save(new Category(request.getCategory(), "Default description for " + request.getCategory())));
@@ -58,6 +62,7 @@ public class ProductService {
         return mapper.toDto(saved);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public void delete(String id) {
         Long idLong = parseId(id);
         if (!productRepository.existsById(idLong)) {

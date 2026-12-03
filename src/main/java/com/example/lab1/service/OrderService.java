@@ -7,6 +7,8 @@ import com.example.lab1.dto.TopSellingProductProjection;
 import com.example.lab1.exception.ProductNotFoundException;
 import com.example.lab1.repository.OrderRepository;
 import com.example.lab1.repository.ProductRepository;
+import org.springframework.security.access.prepost.PostAuthorize;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +29,7 @@ public class OrderService {
         this.productRepository = productRepository;
     }
 
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('COSMO_CAT') and @orderAccessPolicy.isCustomer(authentication, #customerEmail))")
     public Order createOrder(String orderNumber, String customerEmail, String status, List<OrderItemRequest> itemRequests) {
         Order order = new Order(orderNumber, customerEmail, status, BigDecimal.ZERO, OffsetDateTime.now());
         BigDecimal total = BigDecimal.ZERO;
@@ -46,29 +49,34 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
+    @PostAuthorize("hasRole('ADMIN') or (hasRole('COSMO_CAT') and @orderAccessPolicy.isOrderOwner(authentication, returnObject))")
     @Transactional(readOnly = true)
     public Order getOrderById(Long id) {
         return orderRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Order not found with id: " + id));
     }
 
+    @PostAuthorize("hasRole('ADMIN') or (hasRole('COSMO_CAT') and @orderAccessPolicy.isOrderOwner(authentication, returnObject))")
     @Transactional(readOnly = true)
     public Order getOrderByNaturalId(String orderNumber) {
         return orderRepository.findByNaturalId(orderNumber)
                 .orElseThrow(() -> new NoSuchElementException("Order not found with natural ID: " + orderNumber));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional(readOnly = true)
     public List<Order> getAllOrders() {
         return orderRepository.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public Order updateOrderStatus(String orderNumber, String newStatus) {
         Order order = getOrderByNaturalId(orderNumber);
         order.setStatus(newStatus);
         return orderRepository.save(order);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteOrder(Long id) {
         if (!orderRepository.existsById(id)) {
             throw new NoSuchElementException("Order not found with id: " + id);
@@ -76,6 +84,7 @@ public class OrderService {
         orderRepository.deleteById(id);
     }
 
+    @PreAuthorize("hasAnyRole('COMMITTEE', 'ADMIN')")
     @Transactional(readOnly = true)
     public List<TopSellingProductProjection> getTopSellingProducts(String status) {
         return orderRepository.findTopSellingProducts(status);
