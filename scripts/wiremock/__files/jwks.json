@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "kty": "RSA",
+      "use": "sig",
+      "alg": "RS256",
+      "kid": "cosmo-cats-dev-key",
+      "n": "lHp9K0tekKg4hKXKlbhrfoKb_mhvBxCrw6H6TYJzXQQxKCe9kitSViC3wrfUBD30DHJ0Gaag1SeBZwC7BXZsdVUNCoJzGOjHybVdCzdRhj2_LIQwc6VYQLgmQrzeDeB4MdIRl6zpcNJFOONrUD_ylpNi3YY8zlSLDISclGPNC5dih2d0Q3GDn18DcA0xNpAL-tKsnTmrhlH9_SwEhsOVgqwJpEnAAE9qZVN0UcCG6ZhBCu9y6eMNkPgny1OYJRTiIeWa4N-qdXW-yqUu2dKEz_GM4Es1mGDjmwLEh1vp9JTkhj9Wjwry0KGTo73bQA0Q3LJjiTdrh503o2fL8hP0aQ",
+      "e": "AQAB"
+    }
+  ]
+}

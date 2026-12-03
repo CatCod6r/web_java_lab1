@@ -2,6 +2,7 @@ package com.example.lab1.service;
 
 import com.example.lab1.domain.Category;
 import com.example.lab1.repository.CategoryRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +19,7 @@ public class CategoryService {
         this.categoryRepository = categoryRepository;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public Category createCategory(String name, String description) {
         if (categoryRepository.existsByName(name)) {
             throw new IllegalArgumentException("Category with name " + name + " already exists");
@@ -25,17 +27,20 @@ public class CategoryService {
         return categoryRepository.save(new Category(name, description));
     }
 
+    @PreAuthorize("isAuthenticated()")
     @Transactional(readOnly = true)
     public Category getCategoryById(Long id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Category not found with id: " + id));
     }
 
+    @PreAuthorize("isAuthenticated()")
     @Transactional(readOnly = true)
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public Category updateCategory(Long id, String name, String description) {
         Category category = getCategoryById(id);
         category.setName(name);
@@ -43,6 +48,7 @@ public class CategoryService {
         return categoryRepository.save(category);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteCategory(Long id) {
         if (!categoryRepository.existsById(id)) {
             throw new NoSuchElementException("Category not found with id: " + id);

@@ -3,6 +3,9 @@ info:
   title: Cosmo Cats Intergalactic Marketplace API
   description: API контракт для маркетплейсу космічних товарів
   version: 1.0.0
+security:
+  - bearerAuth: []
+  - apiKeyAuth: []
 paths:
   /api/products:
     get:
@@ -121,7 +124,81 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
 
+  /api/reports/top-selling:
+    get:
+      summary: Аналітика продажів для Комітету (COMMITTEE або ADMIN)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            default: PAID
+      responses:
+        '200':
+          description: Топ товарів за продажами
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TopSellingProductDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/AuthenticationUnavailable'
+
+  /account:
+    get:
+      summary: Профіль авторизованого через GitHub OAuth2 користувача
+      security:
+        - githubOAuth: []
+      responses:
+        '200':
+          description: Інформація про акаунт GitHub
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponseDto'
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    githubOAuth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://github.com/login/oauth/authorize
+          tokenUrl: https://github.com/login/oauth/access_token
+          scopes:
+            read:user: Читання профілю користувача
+  responses:
+    Unauthorized:
+      description: Необхідний дійсний Bearer JWT або X-API-Key
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    Forbidden:
+      description: Недостатньо прав
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    AuthenticationUnavailable:
+      description: Сервіс перевірки токенів (JWKS) тимчасово недоступний
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
   schemas:
     CreateProductRequest:
       type: object
@@ -206,4 +283,28 @@ components:
         name:
           type: string
         ageGroup:
+          type: string
+
+    TopSellingProductDto:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        categoryName:
+          type: string
+        totalQuantitySold:
+          type: integer
+          format: int64
+
+    AccountResponseDto:
+      type: object
+      properties:
+        login:
+          type: string
+        name:
+          type: string
+        avatarUrl:
           type: string
